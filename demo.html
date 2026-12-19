@@ -1,0 +1,21 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Luma · Farbprofile</title>
+<link rel="stylesheet" href="dist/theme.css">
+<style>
+body{font:16px/1.5 system-ui;background:var(--luma-background);color:var(--luma-text);max-width:960px;margin:6vh auto;padding:16px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));margin-top:24px}
+section{padding:9%;background:var(--luma-surface);color:var(--luma-text)}
+button,select{font:inherit;padding:12px;border-radius:6px}button{background:var(--luma-accent);color:var(--luma-accent-text);border:none;font-weight:650;cursor:pointer}button:hover{background:var(--luma-hover)}
+:focus-visible{outline:3px solid var(--luma-focus-ring);outline-offset:3px}p{color:var(--luma-muted-text)}
+</style>
+<label>Farbprofil <select><option>Aletsaf</option><option>TrackOrbis</option><option>StaySum</option><option>OnceVeil</option><option>eBike</option></select></label>
+<main></main>
+<script>
+const select=document.querySelector('select')
+function show(){
+ document.documentElement.dataset.lumaBrand=select.value.toLowerCase()
+ document.querySelector('main').innerHTML=['light','dark'].map(mode=>'<section data-luma-mode="'+mode+'"><small>'+mode+'</small><h2>'+select.value+'</h2><p>Die Vorschau verwendet die lokalen CSS-Variablen.</p><button>Nächstes Profil</button></section>').join('')
+}
+select.onchange=show
+document.querySelector('main').onclick=e=>{if(e.target.matches('button')){let m=e.target.parentNode.dataset.lumaMode;select.selectedIndex=(select.selectedIndex+1)%select.length;show();document.querySelector('[data-luma-mode="'+m+'"] button').focus()}}
+show()
+</script></html>
