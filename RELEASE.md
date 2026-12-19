@@ -11,14 +11,16 @@ The GitHub repository is public. npm access is public once a maintainer approves
 ## First release
 
 1. Merge the implementation PRs, then review the generated **Release Luma** PR. Approve its workflow runs if GitHub requires it. Confirm the diff includes the version, lockfile, changelog and consumed changesets. Merge after checks pass.
-2. If the public npm registry returns 404, the release workflow prepares a bootstrap artifact. Download that run's artifact and unzip it into a clean directory. Confirm the SHA-512 of luma.tgz matches the run summary. Inspect the files and package metadata. Stop if the package already exists or the owner is unclear.
-3. With Node 24 and npm 11.15 or newer, run the following from the extracted directory. Verify npm whoami returns schubidu.
+2. Wait for **Prepare Luma release** to succeed on main and confirm the summary says bootstrap. Open a new [Codespace on main](https://codespaces.new/Schubidu/luma?ref=main) in the browser. Use the default Linux image with gh, unzip, tar and Node 24. If needed, the helper uses nvm to select Node 24.
+3. In the Codespace terminal, run one command. No dependency installation or local build is required.
 
 ```sh
-npm login --registry=https://registry.npmjs.org/
-npm whoami --registry=https://registry.npmjs.org/
-npm stage publish ./luma.tgz --access public --ignore-scripts --registry=https://registry.npmjs.org/
+npm run bootstrap
 ```
+
+The helper checks the current main checkout and selects an unexpired archive from a successful release.yml run among the 100 latest repository artifacts. It checks the SHA-512 digest, package name, version and public registry settings. Compare the printed digest with the linked workflow summary and review the file list. Type `stage` only if they match.
+
+Open the npm login URL from the terminal in a browser tab and sign in as **schubidu**. Return to the terminal. The helper checks the account and registry again before staging the verified archive. It uses a temporary npm configuration and attempts to log out after staging. If interrupted or logout fails, revoke the session in npm settings. Delete the Codespace when finished.
 
 Staging a new name creates a public 0.0.0-stage placeholder. Review the package, version, tag and archive in Staged Packages on npmjs.com. Approve with 2FA or reject. The intended package contents become public only upon approval.
 

@@ -19,7 +19,7 @@ if(version!==previous){
   assert(/^\.changeset\/(?!README\.)[^/\n]+\.md$/m.test(removed),'Expected consumed changeset')
   action=decide(previous,version,pending,await registry())
 }else if(pending) action='version'
-const summary={bootstrap:'Download the artifact, verify SHA-512 and stage once as schubidu. See RELEASE.md.',
+const summary={bootstrap:'Run npm run bootstrap in a fresh main Codespace as schubidu. See RELEASE.md.',
   stage:'Review Staged Packages on npm after the stage job succeeds.',
   none:'No pending release.',version:'Create or update the version PR.'}
 appendFileSync(process.env.GITHUB_STEP_SUMMARY,version+' — '+summary[action]+'\n\n')
