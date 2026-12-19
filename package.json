@@ -1,6 +1,6 @@
 {
   "name": "@schubidu/luma",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Luma OKLCH themes and Aletsaf BrandBuilder v1 palettes",
   "files": [
