@@ -62,4 +62,4 @@ node --experimental-transform-types verify-aletsaf.js ../aletsaf/src/brand/contr
 
 ## Versioning
 
-Run `npm run changeset` for consumer-visible changes. Commit the generated Markdown file in the same PR. Documentation-only changes can omit a changeset. Run `npm run version-packages` on a release branch to update the version, lockfile and changelog, then check the diff and run `npm run check`. Versioning does not upload anything to npm.
+Run `npm run changeset` for consumer-visible changes. Commit the generated Markdown file in the same PR. Documentation-only changes can omit a changeset. After merges to main, Changesets maintains a single release PR. See [the release guide](RELEASE.md) for staging, npm approval and GitHub releases.

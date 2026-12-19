@@ -1,0 +1,26 @@
+name: Confirm npm and create GitHub release
+on:
+  schedule:
+    - cron: '21 */6 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: luma-finalize
+jobs:
+  confirm:
+    if: github.repository == 'Schubidu/luma' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node scripts/finalize.js
+        env:
+          GH_TOKEN: ${{ github.token }}
