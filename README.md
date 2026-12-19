@@ -1,21 +1,17 @@
-# Luma 0.1.0
+# Luma
 
-Frameworkunabhängiges npm-Paket mit fünf Farbprofilen aus dem Luma-Playground. Keine Laufzeitabhängigkeiten. Für die öffentliche npm-Registry als `@schubidu/luma` konfiguriert. Nach der ersten Freigabe mit `npm install @schubidu/luma` installieren.
+Framework-independent OKLCH color themes for light, dark and system modes. The package exports CSS custom properties, typed JavaScript data and Aletsaf BrandBuilder v1 palettes. No runtime dependencies.
 
-## Anwendung
+## Install
 
-Mit npm pack im Luma-Checkout das Archiv erzeugen. Das Archiv im Zielprojekt unter vendor/ ablegen und den Dateinamen an die Version anpassen.
-
-```sh
-npm install ./vendor/schubidu-luma-0.1.0.tgz
-```
+The package targets the public npm registry. Once the first version is approved on npm, install it with `npm install @schubidu/luma`. To try it locally, run `npm pack` after setup and install the resulting tarball in a consumer project.
 
 ```js
 import '@schubidu/luma/theme.css'
 ```
 
 ```html
-<html lang="de" data-luma-brand="aletsaf" data-luma-mode="system">
+<html lang="en" data-luma-brand="aletsaf" data-luma-mode="system">
 ```
 
 ```css
@@ -27,42 +23,43 @@ button:hover { background: var(--luma-hover); }
 :focus-visible { outline: 3px solid var(--luma-focus-ring); outline-offset: 3px; }
 ```
 
-Marken sind aletsaf (Standard), trackorbis, staysum, onceveil und ebike. Modi sind system (Standard), light und dark. Beide Attribute können auch auf einzelne Bereiche gesetzt werden. Das Stylesheet setzt color-scheme am Dokument und verwendet @layer luma, light-dark() und OKLCH. Es gibt keinen Legacy-Fallback. Der Aufrufer entscheidet über Speicherung. Für normalen Linktext auf der Oberfläche eignet sich focus-ring. Accent ist eine Füllfarbe. Rule dient der dekorativen Trennung.
-
-Optionaler Zugriff aus ES-Modulen mit TypeScript-Deklarationen
+Set either attribute on a subtree to override the document default. Available brands are aletsaf (default), trackorbis, staysum, onceveil and ebike. Modes are system (default), light and dark. Consumers control persistence. The stylesheet uses the luma cascade layer, color-scheme, light-dark() and OKLCH. There is no legacy fallback. Use accent as a fill and rule for decorative separators.
 
 ```ts
 import { themes, variables, type Brand } from '@schubidu/luma'
 const brand: Brand = 'aletsaf'
-console.log(themes[brand].dark.accent, variables.accent)
+const name = variables.accentText
+const value = themes[brand].dark.accent
 ```
 
-## Aletsaf BrandBuilder v1
-
-Die Dateien in dist/brands enthalten contractVersion und appearance. Nur appearance in ein vorhandenes Manifest übernehmen, damit Texte, Assets, Typografie und Layout bestehen bleiben. Bestehende Moduswahl bei Bedarf nach dem Zusammenführen setzen. Das Ergebnis in Aletsaf validieren und als Entwurf prüfen.
+## Aletsaf integration
 
 ```js
 import brand from '@schubidu/luma/brands/aletsaf.json' with { type: 'json' }
 const draft = { ...existingManifest, appearance: brand.appearance }
 ```
 
-Die acht Rollen werden aus palette.js in deckende sRGB-Hexwerte konvertiert. Werte außerhalb von sRGB werden kanalweise begrenzt. CSS und Hex können auf Wide-Gamut-Displays unterschiedlich erscheinen. Die Helligkeit des Akzents wird für Kontrast auf beiden Flächen sowie beim Hover angepasst. Bei Aletsaf ergibt sich 63 % in Light und 75 % in Dark. Die automatisierten Kontrastprüfungen beziehen sich auf die generierten sRGB-Werte. Die konkrete Oberfläche muss separat geprüft werden.
+The generated JSON includes contractVersion and appearance. Merge only appearance into an existing v1 manifest to keep its copy, typography, assets and layout. Preserve the existing mode if required. Validate the draft in Aletsaf before activation.
 
-## Entwicklung aus dem Quellarchiv
+The build converts eight roles to opaque sRGB hex, clipping out-of-gamut channels. CSS may render differently on wide-gamut screens. The generator adjusts accent lightness for contrast against both surfaces and on hover. The tests check sRGB values. Always review the actual interface separately.
 
-Mit Node 24 und npm im Checkout ausführen. npm run check baut dist neu, prüft Kontraste, TypeScript und die Offline-Installation des erzeugten Pakets.
+## Development
+
+Use Node.js 24 and npm.
 
 ```sh
 npm ci --ignore-scripts
 npm run check
-node --experimental-transform-types verify-aletsaf.js ../aletsaf/src/brand/contract.ts
-npm pack
 ```
 
-Der dritte Befehl ist optional und benötigt einen vertrauenswürdigen Aletsaf-Checkout. Der Validator ist nicht enthalten. Getestet gegen Schubidu/aletsaf, src/brand/contract.ts, Contract v1. demo.html lässt sich nach dem Build lokal öffnen. Änderungen an palette.js werden mit npm run build nach dist geschrieben. Der gehostete Playground ist ein separater Prototyp und bezieht dieses Paket bisher nicht.
+The check rebuilds dist, tests both palettes for every brand, checks the TypeScript exports and installs the tarball offline in an isolated consumer. Open demo.html after building. Compare sign-in and client rows for each preset in light and dark modes. Tab through the controls and check focus visibility at narrow widths. The sample never requests credentials.
 
-## Versionierung
+To check the exported manifests against a trusted Aletsaf checkout, run the following optional command. The external validator is not distributed with Luma.
 
-Für Änderungen am Paket mit `npm run changeset` eine Änderung samt SemVer-Stufe erfassen und im PR einchecken. Die CI zeigt den Versionsvorschlag gegenüber der PR-Basis. Reine Dokumentation braucht keinen Eintrag.
+```sh
+node --experimental-transform-types verify-aletsaf.js ../aletsaf/src/brand/contract.ts
+```
 
-Für einen Release auf einem eigenen Branch von main `npm run version-packages` ausführen. Changelog, Paketversion, Lockfile und verbrauchte Changesets prüfen, `npm run check` ausführen und einen Versions-PR öffnen. Die öffentliche Zugriffsstufe ist in publishConfig festgelegt. Eine Freigabe auf npm ist ein separater Schritt.
+## Versioning
+
+Run `npm run changeset` for consumer-visible changes. Commit the generated Markdown file in the same PR. Documentation-only changes can omit a changeset. Run `npm run version-packages` on a release branch to update the version, lockfile and changelog, then check the diff and run `npm run check`. Versioning does not upload anything to npm.
