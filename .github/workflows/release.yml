@@ -1,0 +1,99 @@
+name: Prepare Luma release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  plan:
+    if: github.repository == 'Schubidu/luma' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+      digest: ${{ steps.bundle.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: plan
+        run: node scripts/plan.js
+      - if: steps.plan.outputs.action == 'stage' || steps.plan.outputs.action == 'bootstrap'
+        id: bundle
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          export LUMA_ARCHIVE="$RUNNER_TEMP/luma.tgz"
+          npm run check
+          digest=$(sha512sum "$LUMA_ARCHIVE" | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "SHA-512: $digest" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.bundle.outcome == 'success'
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: luma-${{ steps.plan.outputs.version }}-${{ steps.bundle.outputs.digest }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/luma.tgz
+          if-no-files-found: error
+          retention-days: 90
+  version:
+    needs: plan
+    if: needs.plan.outputs.action == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: luma-version
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check current main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api repos/Schubidu/luma/commits/main --jq .sha)" >> "$GITHUB_OUTPUT"
+      - if: steps.current.outputs.sha == github.sha
+        uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          script: npm run version-packages
+          pr-title: 'Release Luma'
+          commit-message: 'Version Luma and update changelog'
+  stage:
+    needs: plan
+    if: needs.plan.outputs.action == 'stage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm-production
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.plan.outputs.artifact }}
+          merge-multiple: true
+      - name: Stage verified archive for human approval
+        env:
+          DIGEST: ${{ needs.plan.outputs.digest }}
+        run: |
+          echo "$DIGEST  luma.tgz" | sha512sum -c -
+          node -e "const [m,n]=process.argv[1].split('.').map(Number); if(m<11||(m===11&&n<15)) process.exit(1)" "$(npm -v)"
+          npm stage publish ./luma.tgz --access public --ignore-scripts --registry=https://registry.npmjs.org/

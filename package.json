@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "node build.js",
-    "test": "npm run build && node --test test.js",
+    "test": "npm run build && node --test test.js scripts/release.test.js",
     "prepack": "npm test",
     "check": "npm test && npm run typecheck && node smoke.js",
     "typecheck": "tsc --strict --noEmit --module nodenext --target es2023 types.test.ts",

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {mkdtempSync,writeFileSync,rmSync,copyFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
@@ -23,6 +23,7 @@ try {
     }
   `)
   execFileSync(process.execPath,['consumer.js'],{cwd,stdio:'inherit'})
+  if(process.env.LUMA_ARCHIVE) copyFileSync(join(cwd,pack.filename), process.env.LUMA_ARCHIVE)
   console.log('Offline consumer passed:',pack.filename,pack.integrity)
 } finally {
   rmSync(cwd,{recursive:true,force:true})
