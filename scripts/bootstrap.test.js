@@ -28,13 +28,20 @@ test('check real package archive, reject mismatched version or altered digest',(
   try {
     const file=join(dir,'luma.tgz')
     mkdirSync(join(dir,'package'))
-    copyFileSync('package.json',join(dir,'package','package.json'))
-    execFileSync('tar',['-czf',file,'-C',dir,'package/package.json'])
+    const files=['package.json','README.md','dist/index.d.ts','dist/index.js','dist/theme.css']
+    mkdirSync(join(dir,'package','dist'))
+    for(const path of files)copyFileSync(path,join(dir,'package',path))
+    const pack=()=>execFileSync('tar',['-czf',file,'-C',dir,...files.map(p=>'package/'+p)])
+    pack()
     const hash=createHash('sha512').update(readFileSync(file)).digest('hex')
     const {version}=JSON.parse(readFileSync('package.json'))
     verify(file,version,hash)
-    assert.throws(()=>verify(file,'wrong',hash))
-    assert.throws(()=>verify(file,version,'0'.repeat(128)))
+    assert.throws(()=>verify(file,"wrong",hash))
+    assert.throws(()=>verify(file,version,"0".repeat(128)),/Archive digest mismatch/)
+    files.push('dist/customer.json')
+    copyFileSync('package.json',join(dir,'package','dist/customer.json'))
+    pack()
+    assert.throws(()=>verify(file,version,createHash('sha512').update(readFileSync(file)).digest('hex')),/Unexpected npm/)
   } finally {rmSync(dir,{recursive:true,force:true})}
 })
 

@@ -1,11 +1,11 @@
 // Lightness in percent, chroma, hue in degrees.
-export const presets = {
-  aletsaf: [261, .19], trackorbis: [49, .18], staysum: [158, .14],
-  onceveil: [303, .17], ebike: [216, .12]
+const presets = {
+  blue: [261, .19], orange: [49, .18], green: [158, .14],
+  violet: [303, .17], cyan: [216, .12]
 }
 
 // OKLCH -> linear sRGB -> clipped 8-bit sRGB.
-export function hex([L,C,H]) {
+function hex([L,C,H]) {
   const rad = H*Math.PI/180, a = C*Math.cos(rad), b = C*Math.sin(rad)
   const l = (L/100+.3963377774*a+.2158037573*b)**3
   const m = (L/100-.1055613458*a-.0638541728*b)**3
@@ -27,19 +27,19 @@ function luminance(value) {
   })
   return .2126*r+.7152*g+.0722*b
 }
-export function contrast(a,b) {
+function contrast(a,b) {
   const x = luminance(a)+.05, y = luminance(b)+.05
   return Math.max(x,y)/Math.min(x,y)
 }
-export function palette([h,c], dark) {
+function palette([h,c], dark) {
   const p = dark ? {
     background:[16,.054,263], surface:[21,.053,263], text:[97,.01,263],
     mutedText:[79,.04,263], focusRing:[83,.12,215], danger:[77,.14,24],
-    rule:[37,.05,263], water:[32,.12,263]
+    rule:[37,.05,263], surfaceTint:[32,.12,263]
   } : {
     background:[95,.019,263], surface:[99,.004,263], text:[22,.05,263],
     mutedText:[43,.045,263], focusRing:[44,.2,263], danger:[47,.18,24],
-    rule:[87,.024,263], water:[87,.07,263]
+    rule:[87,.024,263], surfaceTint:[87,.07,263]
   }
   // Prefer the preview's brightness. Keep headroom after 8-bit rounding.
   const surfaces = [p.background,p.surface].map(hex)
@@ -54,3 +54,17 @@ export function palette([h,c], dark) {
   }
   throw Error('No matching accent for hue '+h)
 }
+
+const map=(values,fn)=>Object.fromEntries(Object.entries(values).map(([k,v])=>[k,fn(v,k)]))
+const cssValue=([l,c,h])=>'oklch('+l+'% '+c+' '+h+')'
+
+export function createTheme({hue,chroma,format='oklch'}) {
+  if(!Number.isFinite(hue)||hue<0||hue>=360)throw RangeError('Expected hue in [0, 360)')
+  if(!Number.isFinite(chroma)||chroma<0||chroma>.4)throw RangeError('Expected chroma in [0, 0.4]')
+  if(format!=='oklch'&&format!=='hex')throw RangeError('Expected oklch or hex')
+  const mode=dark=>map(palette([hue,chroma],dark),format==='hex'?hex:cssValue)
+  return {light:mode(false),dark:mode(true)}
+}
+
+export const themes=map(presets,([hue,chroma])=>createTheme({hue,chroma}))
+export const variables=map(themes.blue.light,(_,key)=>'--luma-'+key.replace(/[A-Z]/g,x=>'-'+x.toLowerCase()))

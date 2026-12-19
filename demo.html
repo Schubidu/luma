@@ -19,30 +19,30 @@ td:last-child,th:last-child { text-align: right }
 caption { text-align: left; font-weight: 650; margin: 32px 0 8px; font-size: 18px }
 td small { display: block; overflow-wrap: anywhere }
 </style>
-<label>Theme <select><option>Aletsaf</option><option>TrackOrbis</option><option>StaySum</option><option>OnceVeil</option><option>eBike</option></select></label>
+<label>Theme <select><option>Blue</option><option>Orange</option><option>Green</option><option>Violet</option><option>Cyan</option></select></label>
 <main></main>
 <template>
   <section>
     <strong></strong>
-    <h2>Sign in to StaySum</h2>
-    <p>Use your Aletsaf passkey to continue to staysum.example.</p>
+    <h2>Sign in to your account</h2>
+    <p>Use your passkey to continue to portal.example.</p>
     <button>Sign in with a passkey</button>
     <p role="status">Preview only. No credentials requested.</p>
     <table>
       <caption>OIDC clients</caption>
       <thead><tr><th>Client</th><th>Type</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td>StaySum<small>staysum-web</small></td><td>Web</td><td>Active</td></tr>
-        <tr><td>TrackOrbis<small>trackorbis-spa</small></td><td>SPA</td><td>Active</td></tr>
-        <tr><td>Miele Home Bridge<small>miele-home-bridge</small></td><td>Web</td><td><b>Paused</b></td></tr>
-        <tr><td>OnceVeil<small>onceveil-admin</small></td><td>Web</td><td>Active</td></tr>
+        <tr><td>Portal<small>portal-web</small></td><td>Web</td><td>Active</td></tr>
+        <tr><td>Maps<small>maps-spa</small></td><td>SPA</td><td>Active</td></tr>
+        <tr><td>Home automation<small>home-bridge</small></td><td>Web</td><td><b>Paused</b></td></tr>
+        <tr><td>Admin console<small>console-web</small></td><td>Web</td><td>Active</td></tr>
       </tbody>
     </table>
   </section>
 </template>
 <script>
 const select = document.querySelector('select')
-select.onchange = () => { document.documentElement.dataset.lumaBrand = select.value.toLowerCase() }
+select.onchange = () => { document.documentElement.dataset.lumaPreset = select.value.toLowerCase() }
 select.onchange()
 for (const mode of ['Light','Dark']) {
   const section = document.querySelector('template').content.firstElementChild.cloneNode(true)
