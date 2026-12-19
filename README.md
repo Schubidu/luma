@@ -1,6 +1,6 @@
 # Luma 0.1.0
 
-Lokales npm-Paket mit fünf Farbprofilen aus dem Luma-Playground. Keine Laufzeitabhängigkeiten. Der Paketname ist vorläufig. `private: true` verhindert eine versehentliche Veröffentlichung.
+Frameworkunabhängiges npm-Paket mit fünf Farbprofilen aus dem Luma-Playground. Keine Laufzeitabhängigkeiten. Für die öffentliche npm-Registry als `@schubidu/luma` konfiguriert. Nach der ersten Freigabe mit `npm install @schubidu/luma` installieren.
 
 ## Anwendung
 
@@ -65,4 +65,4 @@ Der dritte Befehl ist optional und benötigt einen vertrauenswürdigen Aletsaf-C
 
 Für Änderungen am Paket mit `npm run changeset` eine Änderung samt SemVer-Stufe erfassen und im PR einchecken. Die CI zeigt den Versionsvorschlag gegenüber der PR-Basis. Reine Dokumentation braucht keinen Eintrag.
 
-Für einen Release auf einem eigenen Branch von main `npm run version-packages` ausführen. Changelog, Paketversion, Lockfile und verbrauchte Changesets prüfen, `npm run check` ausführen und einen Versions-PR öffnen. Es gibt keinen automatischen Upload zu npm. Die Sichtbarkeit des GitHub-Repositories und die npm-Paketsperre sind unabhängig.
+Für einen Release auf einem eigenen Branch von main `npm run version-packages` ausführen. Changelog, Paketversion, Lockfile und verbrauchte Changesets prüfen, `npm run check` ausführen und einen Versions-PR öffnen. Die öffentliche Zugriffsstufe ist in publishConfig festgelegt. Eine Freigabe auf npm ist ein separater Schritt.

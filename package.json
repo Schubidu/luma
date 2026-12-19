@@ -1,7 +1,6 @@
 {
   "name": "@schubidu/luma",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Luma OKLCH themes and Aletsaf BrandBuilder v1 palettes",
   "files": [
@@ -34,5 +33,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Schubidu/luma.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
