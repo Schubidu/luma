@@ -2,9 +2,11 @@
   "name": "@schubidu/luma",
   "version": "0.1.1",
   "type": "module",
-  "description": "Luma OKLCH themes and Aletsaf BrandBuilder v1 palettes",
+  "description": "Framework-independent OKLCH themes and accessible color tokens for light and dark modes",
   "files": [
-    "dist"
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/theme.css"
   ],
   "sideEffects": [
     "**/*.css"
@@ -14,8 +16,7 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./theme.css": "./dist/theme.css",
-    "./brands/*.json": "./dist/brands/*.json"
+    "./theme.css": "./dist/theme.css"
   },
   "scripts": {
     "build": "node build.js",

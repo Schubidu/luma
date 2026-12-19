@@ -1,3 +1,4 @@
+import {checkPackageFiles} from './package-files.js'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -31,6 +32,9 @@ export function selectArtifact(version,get){
 
 export function verify(file,version,digest){
   assert.equal(createHash('sha512').update(readFileSync(file)).digest('hex'),digest,'Archive digest mismatch')
+  const files=execFileSync('tar',['-tzf',file],{encoding:'utf8'}).trimEnd().split('\n')
+  assert(files.every(path=>path.startsWith('package/')))
+  checkPackageFiles(files.map(path=>path.slice('package/'.length)))
   const manifest=JSON.parse(execFileSync('tar',['-xOzf',file,'package/package.json']))
   assert.equal(manifest.name,name)
   assert.equal(manifest.version,version)
